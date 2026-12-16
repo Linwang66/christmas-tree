@@ -4,7 +4,7 @@
 import { bootScene, addPhoto, removePhoto, getScreenPhotos, highlightPhoto, pulsePhoto } from "./main.js";
 import { HandLandmarker, FilesetResolver } from "./vendor/mediapipe/vision_bundle.mjs";
 import { gesture, photos, bus } from "./store.js";
-import { recognize, applyTakeover, updateTrainer, initTrainer, showTrainer, resetRecognition, setPreviewMode, togglePreviewMode, config as learnConfig } from "./gesture-learn.js";
+import { recognize, applyTakeover, updateTrainer, resetRecognition, setPreviewMode, togglePreviewMode, config as learnConfig } from "./gesture-learn.js";
 
 console.log("✅ app.js loaded");
 
@@ -70,6 +70,18 @@ const els = {
   welcomeCard: $("welcome-card"),
   welcomeClose: $("welcome-close"),
 };
+
+/* --------------------- 运行环境：能否使用摄像头 --------------------- */
+// 微信内置浏览器（iOS / Android）不支持 getUserMedia；没有接口的环境同理。
+// 这两种环境下隐藏所有与摄像头相关的手势提示，只保留看树的最佳体验。
+const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+const canUseCamera = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !isWeChat;
+if (!canUseCamera) {
+  document.documentElement.classList.add("no-camera");
+  if (els.startLabel) els.startLabel.textContent = "进入这棵树";
+  const sub = els.startCamera && els.startCamera.querySelector(".btn__copy small");
+  if (sub) sub.textContent = "点开，看看属于我们的圣诞树";
+}
 
 /* --------------------- 状态 --------------------- */
 let handLandmarker = null;
@@ -158,22 +170,9 @@ function ensureDebugPanel() {
 }
 window.addEventListener("keydown", (e) => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-  if (e.key === "d" || e.key === "D") {
-    debugOn = !debugOn;
-    const p = ensureDebugPanel();
-    p.style.display = debugOn ? "block" : "none";
-    if (debugOn) showToast("手势调试面板已开启（再按 D 关闭）", 2200);
-  }
-  if (e.key === "v" || e.key === "V") {
-    trackingVisible = !trackingVisible;
-    showToast(trackingVisible ? "手势追踪可视化已开启" : "手势追踪可视化已关闭", 1800);
-  }
-  if (e.key === "r" || e.key === "R") {
-    resetGestureState();
-  }
   if (e.key === "p" || e.key === "P") {
     const on = togglePreviewMode();
-    showToast(on ? "净屏观赏 · 树仍随手而动（点右上「退出观赏」或按 P 返回）" : "已退出净屏观赏", 2000);
+    showToast(on ? "净屏观赏 · 点右上「退出观赏」或按 P 返回" : "已退出净屏观赏", 2000);
   }
 });
 
@@ -334,7 +333,7 @@ async function loadHandModel() {
     modelResolve?.(modelOk);
   }
 }
-loadHandModel();
+if (canUseCamera) loadHandModel();
 
 /* ============================================================
    三、手势分类
@@ -1078,17 +1077,29 @@ els.textAdd.addEventListener("click", () => {
    ============================================================ */
 function hideIntro() { els.intro.classList.add("is-leaving"); }
 
-// 自动把项目根目录里的图片挂到树上（服务器 /api/photos 扫描）。
+// 自动把项目根目录里的图片挂到树上。
+// · 本地用 server.js 跑：走 /api/photos 实时扫描，往目录里丢图刷新就能看到
+// · 纯静态托管（GitHub Pages / 对象存储等）没有接口，退回打包时生成的 photos.json
 // 只加载一次；用 url 去重，避免和用户通过面板上传的同名图重复。
 let localPhotosLoaded = false;
 async function loadLocalPhotos() {
   if (localPhotosLoaded) return;
   localPhotosLoaded = true;
   try {
+    let list = [];
     const res = await fetch("./api/photos");
-    if (!res.ok) return;
-    const data = await res.json();
-    const list = Array.isArray(data.photos) ? data.photos : [];
+    if (res.ok) {
+      const data = await res.json();
+      list = Array.isArray(data.photos) ? data.photos : [];
+    }
+    if (!list.length) {
+      // 静态站点兜底：清单由打包脚本生成
+      const res2 = await fetch("./photos.json", { cache: "no-cache" });
+      if (res2.ok) {
+        const data2 = await res2.json();
+        list = Array.isArray(data2.photos) ? data2.photos : [];
+      }
+    }
     if (!list.length) return;
     const existing = new Set(photos.map(p => p.src));
     let added = 0;
@@ -1175,10 +1186,14 @@ async function startCamera() {
   els.startLabel.textContent = "开启摄像头";
 }
 
-els.startCamera.addEventListener("click", startCamera);
+els.startCamera.addEventListener("click", () => {
+  // 微信 / 无摄像头环境：直接进入看树
+  if (!canUseCamera) { enterExperience(false); return; }
+  startCamera();
+});
 els.startDemo.addEventListener("click", () => {
   enterExperience(false);
-  showToast("漫游模式 · 拖拽旋转，滚轮缩放，也可上传照片", 4200);
+  if (canUseCamera) showToast("漫游模式 · 拖拽旋转，滚轮缩放，也可上传照片", 4200);
 });
 
 els.cameraToggle.addEventListener("click", () => {
@@ -1190,10 +1205,6 @@ els.cameraToggle.addEventListener("click", () => {
   }
 });
 els.cameraClose.addEventListener("click", () => els.cameraPanel.classList.remove("is-visible"));
-
-// 手势训练师：初始化面板 + 顶栏入口
-initTrainer();
-$("trainer-btn").addEventListener("click", showTrainer);
 
 // 净屏观赏：顶栏按钮 + 右上角退出按钮（看得见的入口，不必记快捷键）
 function enterCinema() {

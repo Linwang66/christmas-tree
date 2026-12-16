@@ -1,0 +1,413 @@
+/* ============================================================
+   登录门 · 前端暗号校验
+   与主站同一套视觉语言：深绿夜色 + 香槟金 + 衬线标题
+   ============================================================ */
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: grid;
+  place-items: center;
+  padding: max(26px, 5vh) 22px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--ivory);
+  background:
+    radial-gradient(ellipse at 50% 16%, rgba(27, 92, 68, 0.32), transparent 58%),
+    radial-gradient(ellipse at 82% 92%, rgba(168, 51, 69, 0.13), transparent 52%),
+    radial-gradient(ellipse at 50% 50%, #07130f 0%, #030b08 60%, #010604 100%);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 900ms var(--ease-soft), visibility 900ms;
+}
+
+/* 已解锁（同一会话内）→ 直接不渲染，避免闪一下登录页 */
+html.gate-passed .gate {
+  display: none !important;
+}
+
+/* ---------- 星野背景 ---------- */
+
+.gate__stars {
+  position: absolute;
+  inset: -12%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle at 23% 31%, rgba(255, 250, 236, 0.9) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 68% 72%, rgba(255, 235, 198, 0.75) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 84% 26%, rgba(214, 236, 224, 0.7) 0 1px, transparent 1.6px);
+  background-size: 233px 233px, 347px 347px, 419px 419px;
+  animation: gateTwinkle 9s ease-in-out infinite alternate;
+}
+
+.gate__stars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 41% 12%, rgba(255, 255, 255, 0.85) 0 1.3px, transparent 2px),
+    radial-gradient(circle at 12% 84%, rgba(255, 246, 220, 0.8) 0 1px, transparent 1.7px);
+  background-size: 271px 271px, 313px 313px;
+  animation: gateTwinkle 13s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes gateTwinkle {
+  0% { opacity: 0.34; }
+  100% { opacity: 0.72; }
+}
+
+.gate__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(255, 214, 135, 0.055), transparent 46%),
+    radial-gradient(ellipse at 50% 50%, transparent 34%, rgba(0, 0, 0, 0.42) 82%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+/* ---------- 卡片 ---------- */
+
+.gate__card {
+  position: relative;
+  width: min(430px, 100%);
+  padding: 44px 40px 32px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  text-align: center;
+  background: linear-gradient(168deg, rgba(13, 28, 21, 0.9), rgba(5, 13, 10, 0.96));
+  box-shadow:
+    0 40px 130px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(0, 0, 0, 0.25),
+    0 1px 0 rgba(255, 236, 199, 0.07) inset;
+  backdrop-filter: blur(18px) saturate(118%);
+  -webkit-backdrop-filter: blur(18px) saturate(118%);
+  transform: translateY(0) scale(1);
+  transition: transform 800ms var(--ease-out), opacity 800ms var(--ease-soft);
+  animation: gateCardIn 1100ms var(--ease-out) backwards;
+}
+
+@keyframes gateCardIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.gate__corner {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--gold-dim);
+  pointer-events: none;
+}
+
+.gate__corner--tl {
+  top: 9px;
+  left: 9px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.gate__corner--br {
+  right: 9px;
+  bottom: 9px;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* ---------- 顶部装饰 ---------- */
+
+.gate__ornament {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 132px;
+  margin: 0 auto 22px;
+  color: var(--gold);
+}
+
+.gate__ornament span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim));
+}
+
+.gate__ornament span:last-child {
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+}
+
+.gate__ornament svg {
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 0 10px rgba(255, 213, 132, 0.28));
+  animation: ornamentPulse 5s ease-in-out infinite;
+}
+
+.gate__eyebrow {
+  margin-bottom: 13px;
+  color: var(--gold);
+  font-size: 8.5px;
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
+.gate__title {
+  font-family: var(--serif-zh);
+  font-size: clamp(23px, 2.4vw, 29px);
+  font-weight: 300;
+  line-height: 1.42;
+  letter-spacing: 0.09em;
+  color: var(--ivory);
+  text-shadow: 0 6px 40px rgba(0, 0, 0, 0.4);
+}
+
+.gate__title em {
+  font-style: normal;
+  color: var(--gold-bright);
+  text-shadow: 0 0 26px rgba(255, 219, 150, 0.35);
+}
+
+.gate__lead {
+  margin-top: 15px;
+  font-family: var(--serif-zh);
+  font-size: 11px;
+  font-weight: 300;
+  line-height: 2.05;
+  letter-spacing: 0.13em;
+  color: var(--ivory-soft);
+}
+
+/* ---------- 暗号输入 ---------- */
+
+.gate__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 30px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line-strong);
+  transition: border-color 320ms, box-shadow 320ms;
+}
+
+.gate__field:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 1px 0 rgba(255, 221, 156, 0.55), 0 18px 34px -26px rgba(255, 210, 130, 0.6);
+}
+
+.gate__label {
+  position: absolute;
+  top: -15px;
+  left: 0;
+  color: var(--ivory-faint);
+  font-family: var(--serif-zh);
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  transition: color 320ms;
+}
+
+.gate__field:focus-within .gate__label {
+  color: var(--gold);
+}
+
+.gate__input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ivory);
+  font-family: var(--serif-en);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-align: center;
+  outline: none;
+  -webkit-text-security: disc;
+}
+
+.gate__input::placeholder {
+  font-family: var(--serif-zh);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--ivory-faint);
+}
+
+/* 明文显示时取消点阵字距，读起来更自然 */
+.gate__input.is-revealed {
+  letter-spacing: 0.18em;
+  font-size: 16px;
+  -webkit-text-security: none;
+}
+
+.gate__eye {
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  color: var(--ivory-faint);
+  font-family: var(--serif-zh);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  border-bottom: 1px solid transparent;
+  transition: color 260ms, border-color 260ms;
+}
+
+.gate__eye:hover {
+  color: var(--gold-bright);
+}
+
+/* ---------- 报错 ---------- */
+
+.gate__error {
+  min-height: 17px;
+  margin-top: 11px;
+  color: rgba(226, 144, 138, 0.92);
+  font-family: var(--serif-zh);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 260ms, transform 260ms;
+}
+
+.gate__error.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gate__card.is-shaking {
+  animation: gateShake 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes gateShake {
+  10%, 90% { transform: translateX(-1.5px); }
+  20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-5px); }
+  40%, 60% { transform: translateX(5px); }
+}
+
+/* ---------- 提交 ---------- */
+
+.gate__submit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  color: #1e1607;
+  font-family: var(--serif-zh);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  background: linear-gradient(112deg, #f7e9c9 0%, #e3c589 40%, #b88848 100%);
+  box-shadow: 0 14px 44px rgba(160, 113, 48, 0.2), 0 1px 0 rgba(255, 249, 230, 0.65) inset;
+  transition: transform 400ms var(--ease-out), box-shadow 400ms, opacity 300ms;
+}
+
+.gate__submit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, 0.42) 48%, transparent 66%);
+  transform: translateX(-110%);
+  transition: transform 1s var(--ease-out);
+}
+
+.gate__submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 52px rgba(182, 133, 62, 0.3), 0 1px 0 rgba(255, 249, 230, 0.7) inset;
+}
+
+.gate__submit:hover::before {
+  transform: translateX(110%);
+}
+
+.gate__submit:active {
+  transform: translateY(0);
+}
+
+.gate__submit-arrow {
+  font-size: 16px;
+  font-weight: 300;
+  opacity: 0.6;
+  transition: transform 320ms var(--ease-out);
+}
+
+.gate__submit:hover .gate__submit-arrow {
+  transform: translateX(3px);
+}
+
+.gate__submit.is-busy {
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.gate__submit.is-busy .gate__submit-arrow {
+  width: 13px;
+  height: 13px;
+  border: 1px solid rgba(30, 22, 7, 0.28);
+  border-top-color: #1e1607;
+  border-radius: 50%;
+  font-size: 0;
+  animation: spin 0.9s linear infinite;
+}
+
+.gate__submit:disabled {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.gate__foot {
+  margin-top: 20px;
+  color: var(--ivory-faint);
+  font-family: var(--serif-zh);
+  font-size: 8px;
+  letter-spacing: 0.09em;
+  line-height: 1.9;
+}
+
+/* ---------- 解锁：向上淡出，露出后面的树 ---------- */
+
+.gate.is-open {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gate.is-open .gate__card {
+  transform: translateY(-16px) scale(0.98);
+  opacity: 0;
+}
+
+/* ---------- 小屏 ---------- */
+
+@media (max-width: 560px) {
+  .gate__card {
+    padding: 36px 24px 26px;
+  }
+
+  .gate__input {
+    font-size: 16px;
+  }
+
+  .gate__lead br {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate__card,
+  .gate__stars,
+  .gate__stars::after,
+  .gate__ornament svg {
+    animation: none !important;
+  }
+}

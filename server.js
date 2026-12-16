@@ -2,7 +2,10 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const PORT = 5173;
+// 端口优先级：环境变量 PORT > 命令行参数 > 默认 5173
+//   PORT=8080 node server.js
+//   node server.js 8080
+const PORT = Number(process.env.PORT || process.argv[2]) || 5173;
 const ROOT = __dirname;
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -10,6 +13,8 @@ const MIME = {
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",

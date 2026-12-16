@@ -5,7 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#030b08">
 <title>A Christmas Wish · 圣诞的心愿</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23030b08'/%3E%3Cpath d='M12 3l2.3 4.8 5.2.7-3.8 3.7.9 5.2L12 14.9l-4.6 2.5.9-5.2-3.8-3.7 5.2-.7z' fill='%23ffe0a0'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./login.css">
+
+<!-- PWA / 添加到主屏幕 -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="圣诞树">
+
+<!-- 登录门预检查：本会话已解锁就直接放行，避免再次闪出登录页 -->
+<script>
+  try {
+    if (sessionStorage.getItem("xmas-gate-ok-v1") === "1") {
+      document.documentElement.classList.add("gate-passed");
+    }
+  } catch (e) { /* 隐私模式：照常显示登录页 */ }
+</script>
+<script src="./login.js" defer></script>
 
 <!-- Three.js 模块映射：全部指向本地 vendor，彻底摆脱 CDN，离线可用 -->
 <script type="importmap">
@@ -20,6 +40,55 @@
 </head>
 <body>
 <noscript><div class="noscript">请开启 JavaScript 以点亮这棵树。</div></noscript>
+
+<!-- ============ 登录门（前端暗号） ============ -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-lead">
+  <div class="gate__stars" aria-hidden="true"></div>
+  <div class="gate__veil" aria-hidden="true"></div>
+
+  <form class="gate__card" id="gate-form" novalidate autocomplete="off">
+    <span class="gate__corner gate__corner--tl" aria-hidden="true"></span>
+    <span class="gate__corner gate__corner--br" aria-hidden="true"></span>
+
+    <div class="gate__ornament" aria-hidden="true">
+      <span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M12 2l2.2 4.5 5 .7-3.6 3.5.9 5L12 13.2 7.5 15.7l.9-5L4.8 7.2l5-.7L12 2z"/>
+      </svg>
+      <span></span>
+    </div>
+
+    <p class="gate__eyebrow">Noël · 2026 · Private</p>
+    <h1 class="gate__title" id="gate-title">这棵树，只开给<em>你</em></h1>
+    <p class="gate__lead" id="gate-lead">有些光，需要一把钥匙。<br>输入我们之间的暗号，星光就会亮起来。</p>
+
+    <div class="gate__field">
+      <label class="gate__label" for="gate-pass">暗号</label>
+      <input
+        class="gate__input"
+        id="gate-pass"
+        name="password"
+        type="password"
+        inputmode="text"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        placeholder="请输入暗号"
+        aria-describedby="gate-error"
+      >
+      <button class="gate__eye" id="gate-eye" type="button" aria-label="显示暗号" aria-pressed="false">显示</button>
+    </div>
+
+    <p class="gate__error" id="gate-error" role="alert" aria-live="polite"></p>
+
+    <button class="gate__submit" id="gate-submit" type="submit">
+      <span id="gate-submit-text">点亮圣诞树</span>
+      <span class="gate__submit-arrow" aria-hidden="true">→</span>
+    </button>
+
+    <p class="gate__foot">摄像头画面只在本机处理 · 暗号不会离开这台设备</p>
+  </form>
+</div>
 
 <main id="experience">
 
@@ -66,13 +135,6 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
           <rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 10l6-3v10l-6-3z" stroke-linejoin="round"/>
         </svg>
-      </button>
-      <span class="action-rule"></span>
-      <button class="icon-btn icon-btn--wide" id="trainer-btn" title="手势训练师" aria-label="手势训练师">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3z"/><path d="M5 11a7 7 0 0014 0M12 18v3M9 21h6"/>
-        </svg>
-        <span>训练师</span>
       </button>
       <span class="action-rule"></span>
       <button class="icon-btn icon-btn--wide" id="cinema-btn" title="净屏观赏：隐藏所有提示，只看星光" aria-label="净屏观赏">
@@ -343,7 +405,7 @@
           <span class="btn__copy"><b id="start-camera-label">开启摄像头</b><small>用手势点亮这棵树</small></span>
           <span class="btn__arrow">→</span>
         </button>
-        <button class="btn btn--ghost" id="start-demo">无摄像头漫游</button>
+        <button class="btn btn--ghost" id="start-demo">不开摄像头，直接进入</button>
       </div>
 
       <div class="load-status" id="load-status"><i></i><span id="load-status-text">正在准备手势识别…</span></div>
@@ -354,11 +416,6 @@
         <li><span class="legend-dot"></span>旋掌 · 顺逆时针转动</li>
         <li><span class="legend-dot"></span>OK 手势 · 星光四散，浮现心愿</li>
       </ul>
-
-      <div class="intro__guide">
-        <span class="intro__guide-tag"> newcomers · 第一次来</span>
-        <p>进去后，右上角 <b>◉ 净屏观赏</b> 可一键收起所有提示，只留星光与照片；<b>回忆</b> 上传照片，<b>训练师</b> 可教它认得你的手势。</p>
-      </div>
 
       <div class="privacy"><span>✦</span>左侧 <b style="color:var(--gold-bright);font-weight:400">To:</b> 题字可点右上角 ✎ 修改 · 摄像头画面仅在本机处理</div>
     </div>

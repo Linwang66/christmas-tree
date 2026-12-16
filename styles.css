@@ -3073,3 +3073,91 @@ textarea:focus {
 @media (max-width: 720px) {
   .welcome-card { right: 12px; left: 12px; bottom: 108px; width: auto; }
 }
+
+/* ---------- 手机竖屏细化：把视野尽量留给树 ---------- */
+@media (max-width: 560px) {
+  /* 开场遮罩改成接近不透明：否则背后的「To: 亲爱的」会透到标题上 */
+  .intro__shade {
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(24, 64, 48, 0.5), transparent 62%),
+      radial-gradient(ellipse at 50% 45%, rgba(2, 8, 5, 0.58), rgba(2, 8, 5, 0.91) 72%),
+      #020805;
+  }
+
+  .topbar {
+    align-items: center;
+    padding: max(14px, env(safe-area-inset-top)) 14px 0;
+  }
+
+  .masthead {
+    gap: 8px;
+    align-items: center;
+  }
+
+  .brand-mark {
+    width: 25px;
+    height: 25px;
+    margin-top: 0;
+  }
+
+  /* 小屏上标题只留一行，kicker / tagline 让位给树 */
+  .masthead .kicker,
+  .masthead .tagline {
+    display: none;
+  }
+
+  .masthead h1 {
+    font-size: 15px;
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .masthead h1 em {
+    font-size: 1em;
+  }
+
+  .dedication {
+    margin-top: 6px;
+  }
+
+  .trainer {
+    top: 62px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-height: calc(100vh - 84px);
+  }
+
+  /* 让面板内容在固定高度里正常滚动，而不是被裁掉 */
+  .trainer__body {
+    min-height: 0;
+  }
+}
+
+/* ---------- 成品模式：微信 / 无摄像头环境 ---------- */
+/* 这些环境拿不到摄像头，隐藏一切手势相关的入口与提示，只保留看树、看照片 */
+.no-camera #camera-toggle,
+.no-camera #start-demo,
+.no-camera #start-camera .btn__icon,
+.no-camera .intro__legend,
+.no-camera .load-status,
+.no-camera .privacy,
+.no-camera .welcome-card,
+.no-camera .gesture-pill,
+.no-camera .gesture-dock,
+.no-camera .move-hint,
+.no-camera #camera-panel {
+  display: none !important;
+}
+
+.no-camera #start-camera {
+  justify-content: center;
+  min-width: 240px;
+}
+
+.no-camera #start-camera .btn__arrow {
+  margin-left: 10px;
+}
+

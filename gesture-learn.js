@@ -306,7 +306,8 @@ function loadNN() {
 /* ============================================================
    五、配置 + 统一预测入口
    ============================================================ */
-export const config = { engine: "knn", takeover: false, captureLabel: "point", continuous: false, showPanel: true, previewMode: false };
+// showPanel 默认关闭：面板会盖住树，尤其手机上几乎占满屏幕，需要时点「训练师」再开
+export const config = { engine: "knn", takeover: false, captureLabel: "point", continuous: false, showPanel: false, previewMode: false };
 function loadCfg() {
   try { Object.assign(config, JSON.parse(localStorage.getItem(LS_CFG) || "{}")); } catch (e) {}
 }
