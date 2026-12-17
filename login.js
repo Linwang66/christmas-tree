@@ -10,7 +10,7 @@
   "use strict";
 
   // 👉 想改暗号，只改这一行（大小写不敏感，首尾空格自动忽略）
-  const PASSWORD = "wllsx";
+  const PASSWORD = "wllzx";
 
   const SESSION_KEY = "xmas-gate-ok-v1"; // 与 index.html <head> 里的预检查保持一致
   const MAX_TRIES = 5;                   // 连续输错这么多次后，冷却 4 秒
